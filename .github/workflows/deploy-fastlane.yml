@@ -65,6 +65,16 @@ jobs:
           path: ./artifacts/
           merge-multiple: ${{ inputs.with-artifact-merge }}
 
+      # fastlane est préinstallé sur les runners macOS mais plus sur ubuntu-latest
+      - name: Set up Ruby
+        if: runner.os != 'macOS'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install fastlane
+        run: command -v fastlane >/dev/null || gem install fastlane --no-document
+
       - name: Deploy App to ${{ inputs.store }}
         env:
           SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
